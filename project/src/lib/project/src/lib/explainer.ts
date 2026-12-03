@@ -47,13 +47,6 @@ const WORDS: Record<ReasonCode, { available: string[]; unavailable: string[] }> 
         "is booked during part of that slot, so it's unavailable",
       ],
     },
-    INVALID_DURATION: {
-      available: [],
-      unavailable: [
-        "can't be booked because the requested duration is outside the allowed 1 to 120 minute range",
-        "wasn't accepted because bookings must last between 1 and 120 minutes",
-      ],
-    },
     INVALID_TIME: {
       available: [],
       unavailable: [

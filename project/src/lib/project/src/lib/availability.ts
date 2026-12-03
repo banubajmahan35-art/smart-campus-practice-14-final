@@ -1,7 +1,6 @@
 export type ReasonCode =
   | "AVAILABLE"
   | "OVERLAP"
-  | "INVALID_DURATION"
   | "INVALID_TIME"
   | "PAST_TIME"
   | "EMPTY_INPUT";
@@ -78,18 +77,6 @@ export function checkAvailability(
     };
   }
 
-  const start = toMinutes(startTime);
-  const end = toMinutes(endTime);
-  const duration = end - start;
-
-  if (duration > 120) {
-    return {
-      available: false,
-      reasonCode: "INVALID_DURATION",
-      message: "Invalid duration. The booking duration must be between 1 and 120 minutes.",
-    };
-  }
-
   // The selected date at 00:00 in the user's local timezone.
   const selectedDay = new Date(`${date}T00:00:00`);
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -112,6 +99,9 @@ export function checkAvailability(
       };
     }
   }
+
+  const start = toMinutes(startTime);
+  const end = toMinutes(endTime);
 
   for (const booking of EXISTING_BOOKINGS) {
     const overlaps = start < booking.endMinutes && end > booking.startMinutes;
