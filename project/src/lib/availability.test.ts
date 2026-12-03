@@ -25,7 +25,7 @@ describe("checkAvailability", () => {
 
   it("rejects a slot overlapping the 14:00-15:30 booking", () => {
     const r = checkAvailability(
-      { date: futureDate, startTime: "09:00", endTime: "14:01" },
+      { date: futureDate, startTime: "13:59", endTime: "14:01" },
       NOW,
     );
     expect(r).toMatchObject({ available: false, reasonCode: "OVERLAP" });
@@ -66,6 +66,34 @@ describe("checkAvailability", () => {
       NOW,
     );
     expect(r).toMatchObject({ available: false, reasonCode: "INVALID_TIME" });
+  });
+
+  it("rejects a zero-minute request", () => {
+    const r = checkAvailability(
+      { date: futureDate, startTime: "16:00", endTime: "16:00" },
+      NOW,
+    );
+    expect(r).toMatchObject({ available: false, reasonCode: "INVALID_TIME" });
+  });
+
+  it("accepts exactly 120 minutes when the room is free", () => {
+    const r = checkAvailability(
+      { date: futureDate, startTime: "16:00", endTime: "18:00" },
+      NOW,
+    );
+    expect(r).toMatchObject({ available: true, reasonCode: "AVAILABLE" });
+  });
+
+  it("rejects 121 minutes with clear feedback", () => {
+    const r = checkAvailability(
+      { date: futureDate, startTime: "16:00", endTime: "18:01" },
+      NOW,
+    );
+    expect(r).toMatchObject({
+      available: false,
+      reasonCode: "INVALID_DURATION",
+      message: "Invalid duration. The booking duration must be between 1 and 120 minutes.",
+    });
   });
 
   it("rejects a date in the past", () => {
